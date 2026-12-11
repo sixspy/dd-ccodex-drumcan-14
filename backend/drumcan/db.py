@@ -134,6 +134,23 @@ CREATE TABLE IF NOT EXISTS seq_cursor (
     last_sequence INTEGER NOT NULL,
     last_ms INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS reject_ledger (
+    id INTEGER PRIMARY KEY,
+    channel TEXT NOT NULL,
+    arbitration_id INTEGER NOT NULL,
+    extended INTEGER NOT NULL,
+    dlc INTEGER NOT NULL,
+    payload_hex TEXT NOT NULL,
+    sequence INTEGER NOT NULL,
+    load_pct REAL NOT NULL,
+    threshold_pct REAL NOT NULL,
+    reason_code TEXT NOT NULL,
+    reason_text TEXT NOT NULL,
+    received_ms INTEGER NOT NULL,
+    wall_text TEXT NOT NULL,
+    operator_name TEXT NOT NULL
+);
 """
 
 

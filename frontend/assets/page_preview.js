@@ -28,6 +28,15 @@ window.DrumPages.PreviewPage = {
     cuts: function () {
       return (this.report && this.report.cut_watch) || [];
     },
+    wouldText: function () {
+      const table = {
+        folio: "写入正式录包册",
+        retry: "只加重传次数",
+        scrap: "落入废帧匣",
+        overload_reject: "越阈拒写（正式册不净增，只留拒写痕迹）",
+      };
+      return table[this.would] || this.would || "未知";
+    },
   },
   watch: {
     active: function (value) {
@@ -74,7 +83,7 @@ window.DrumPages.PreviewPage = {
       <div v-if="report" class="grid-2" style="margin-top:14px">
         <article class="card">
           <h3>处置</h3>
-          <p>若落库将是 {{ would }} 。原因 {{ report.reasons.length ? report.reasons.map(item => item.text).join("；") : "没有" }}</p>
+          <p>若落库将是：{{ wouldText }}。原因 {{ report.reasons.length ? report.reasons.map(item => item.text).join("；") : "没有" }}</p>
           <p>干净：{{ report.clean ? "是" : "否" }}　电控：{{ report.ecu_name || "未填" }}</p>
         </article>
         <article class="card">

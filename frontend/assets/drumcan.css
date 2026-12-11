@@ -96,6 +96,34 @@ button {
   font-family: Consolas, "Cascadia Mono", monospace;
 }
 
+.healthlamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 13px;
+  color: var(--signal);
+  white-space: nowrap;
+}
+
+.healthlamp i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 12px var(--signal);
+}
+
+.healthlamp.off {
+  color: var(--dim);
+}
+
+.healthlamp.off i {
+  background: #20261f;
+  border: 1px solid var(--graphite-3);
+  box-shadow: none;
+}
+
 .ghost {
   background: transparent;
   border: 1px solid var(--graphite-3);
@@ -333,6 +361,7 @@ th { color: var(--dim); font-weight: 600; }
 
 .casket { padding: 16px 18px 24px; }
 .scrap-row td:first-child { box-shadow: inset 3px 0 0 var(--oxide); }
+.reject-row td:first-child { box-shadow: inset 3px 0 0 var(--oxide); }
 
 .duct {
   margin: 14px 0 22px;

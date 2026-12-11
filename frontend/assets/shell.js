@@ -14,6 +14,8 @@ createApp({
       page: sessionStorage.getItem("drumcan_token") ? "feed" : "login",
       token: sessionStorage.getItem("drumcan_token") || "",
       display: sessionStorage.getItem("drumcan_name") || "",
+      health: { on: true, state: "ok", text: "健康", alarm_channels: [] },
+      healthTimer: null,
       stations: [
         { id: "feed", label: "帧投喂" },
         { id: "preview", label: "解码预览" },
@@ -30,7 +32,10 @@ createApp({
         self.page = page;
       },
     };
-    if (this.token) this.refreshMe();
+    if (this.token) {
+      this.refreshMe();
+      this.startHealth();
+    }
   },
   methods: {
     enter(payload) {
@@ -39,6 +44,7 @@ createApp({
       sessionStorage.setItem("drumcan_token", payload.token);
       sessionStorage.setItem("drumcan_name", payload.display_name);
       this.page = "feed";
+      this.startHealth();
     },
     async refreshMe() {
       const result = await window.DrumApi("/api/session/me", {}, this.token);
@@ -48,12 +54,35 @@ createApp({
       }
       this.display = result.data.display_name;
     },
+    startHealth() {
+      this.stopHealth();
+      this.refreshHealth();
+      const self = this;
+      this.healthTimer = setInterval(function () {
+        self.refreshHealth();
+      }, 1500);
+    },
+    stopHealth() {
+      if (this.healthTimer) {
+        clearInterval(this.healthTimer);
+        this.healthTimer = null;
+      }
+    },
+    async refreshHealth() {
+      if (!this.token) return;
+      const result = await window.DrumApi("/api/loadboard", {}, this.token);
+      if (result.status === 200 && result.data && result.data.health) {
+        this.health = result.data.health;
+      }
+    },
     async logout(callApi) {
       if (callApi !== false && this.token) {
         await window.DrumApi("/api/session/logout", { method: "POST" }, this.token);
       }
+      this.stopHealth();
       this.token = "";
       this.display = "";
+      this.health = { on: true, state: "ok", text: "健康", alarm_channels: [] };
       sessionStorage.removeItem("drumcan_token");
       sessionStorage.removeItem("drumcan_name");
       this.page = "login";
@@ -70,6 +99,13 @@ createApp({
           <h1>鼓罐录包</h1>
           <p>车队 CAN FD · 驱动桥与座舱</p>
         </div>
+        <span
+          class="healthlamp"
+          :class="{ off: !health.on }"
+          :title="health.on ? '各通道负载均在当班阈值内' : '越阈通道：' + health.alarm_channels.join('、')"
+        >
+          <i></i>健康灯·{{ health.on ? '亮' : '熄灭' }}
+        </span>
         <span class="who">{{ display }}</span>
         <button class="ghost" type="button" @click="logout">退出</button>
       </header>

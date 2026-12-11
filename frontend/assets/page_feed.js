@@ -107,7 +107,7 @@ window.DrumPages.FeedPage = {
       }, this.token);
       this.busy = false;
       const data = result.data || {};
-      this.bad = data.disposition === "scrap" || result.status !== 200;
+      this.bad = data.disposition === "scrap" || data.disposition === "overload_reject" || result.status !== 200;
       if (result.status !== 200) {
         this.banner = data.message || "投喂被拒绝";
         return;
@@ -117,6 +117,11 @@ window.DrumPages.FeedPage = {
         this.form.sequence = Number(this.form.sequence) + 1;
       } else if (data.disposition === "retry") {
         this.banner = "重传只增加了次数，原册页 " + data.folio_id + " 的载荷没有被盖住";
+      } else if (data.disposition === "overload_reject") {
+        const load = data.load || {};
+        this.banner = "总线越阈拒写：" + (load.channel || this.form.channel) + " 负载 "
+          + load.load_pct + "% 越过门槛 " + load.threshold_pct
+          + "%，正式册没有净增，拒写痕迹 #" + data.reject_id + " 已留在总线负载页";
       } else {
         const reasons = (data.report && data.report.reasons) || [];
         this.banner = "进入废帧匣：" + reasons.map((item) => item.text).join("；");

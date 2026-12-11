@@ -37,6 +37,7 @@ REASON_TEXT: dict[str, str] = {
     "seq_clash": "同一序号下载荷与已入册的那一帧不同",
     "seq_late": "序号复用已经超出重传窗口",
     "pair_broken": "录包册页与册脊没有成对落库",
+    "load_over_threshold": "总线负载越过当班阈值，按甲路径拒写正式册",
 }
 
 
